@@ -1,0 +1,106 @@
+﻿@model List<System.Text.Json.JsonElement>
+
+@{
+    ViewData["Title"] = "Manage Event Categories";
+
+    int eventId = ViewBag.EventID;
+    string eventTitle = ViewBag.EventTitle ?? "Event";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Manage Event Categories</h2>
+
+    <p class="text-muted">
+        Event: <strong>@eventTitle</strong>
+    </p>
+
+    <div class="mb-4">
+        <a asp-controller="Organiser"
+           asp-action="CreateCategory"
+           asp-route-eventId="@eventId"
+           class="btn btn-success">
+            + Add New Category
+        </a>
+
+        <a asp-controller="Organiser"
+           asp-action="Index"
+           class="btn btn-secondary ms-2">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No categories have been created for this event yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th>Minimum Age</th>
+                        <th>Maximum Age</th>
+                        <th>Distance (km)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        int categoryId = category
+                            .GetProperty("eventCategoryID")
+                            .GetInt32();
+
+                        <tr>
+                            <td>
+                                @category.GetProperty("categoryName").GetString()
+                            </td>
+
+                            <td>
+                                @category.GetProperty("description").ToString()
+                            </td>
+
+                            <td>
+                                @category.GetProperty("minAge").ToString()
+                            </td>
+
+                            <td>
+                                @category.GetProperty("maxAge").ToString()
+                            </td>
+
+                            <td>
+                                @category.GetProperty("distanceKm").ToString()
+                            </td>
+
+                            <td>
+                                <a asp-controller="Organiser"
+                                   asp-action="EditCategory"
+                                   asp-route-eventId="@eventId"
+                                   asp-route-categoryId="@categoryId"
+                                   class="btn btn-sm btn-primary">
+                                    Edit
+                                </a>
+
+                                <a asp-controller="Organiser"
+                                   asp-action="DeleteCategory"
+                                   asp-route-eventId="@eventId"
+                                   asp-route-categoryId="@categoryId"
+                                   class="btn btn-sm btn-danger ms-1">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>

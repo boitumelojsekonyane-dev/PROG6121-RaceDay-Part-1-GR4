@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Http;
 
 namespace RaceDay.MVC.Services
 {
@@ -200,6 +201,64 @@ namespace RaceDay.MVC.Services
 
             return await _httpClient.SendAsync(request);
         }
+
+
+        public async Task<HttpResponseMessage> UploadEventImageAsync(
+            IFormFile image,
+            string accessToken)
+        {
+            using var formData = new MultipartFormDataContent();
+
+            await using var stream = image.OpenReadStream();
+
+            using var fileContent = new StreamContent(stream);
+
+            fileContent.Headers.ContentType =
+                new System.Net.Http.Headers.MediaTypeHeaderValue(
+                    image.ContentType);
+
+            formData.Add(
+                fileContent,
+                "image",
+                image.FileName);
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "api/event-images/upload");
+
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer",
+                    accessToken);
+
+            request.Content = formData;
+
+            return await _httpClient.SendAsync(request);
+        }
+
+        public async Task<HttpResponseMessage> UpdateEventImageAsync(
+            int eventId,
+            string blobName,
+            string accessToken)
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Put,
+                $"api/events/{eventId}/image");
+
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer",
+                    accessToken);
+
+            request.Content = System.Net.Http.Json.JsonContent.Create(
+                new
+                {
+                    ImageBlobName = blobName
+                });
+
+            return await _httpClient.SendAsync(request);
+        }
+
 
     }
 }

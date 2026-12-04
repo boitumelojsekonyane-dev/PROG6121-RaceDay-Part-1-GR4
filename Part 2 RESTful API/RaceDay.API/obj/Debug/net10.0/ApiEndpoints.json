@@ -530,6 +530,27 @@
   },
   {
     "ContainingType": "RaceDay.API.Controllers.EventsController",
+    "Method": "UpdateEventImage",
+    "RelativePath": "api/events/{id}/image",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "RaceDay.API.DTOs.UpdateEventImageRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "RaceDay.API.Controllers.EventsController",
     "Method": "GetEventTypes",
     "RelativePath": "api/events/types",
     "HttpMethod": "GET",

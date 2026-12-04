@@ -10,9 +10,12 @@
         Complete the form below to organise a new event.
     </p>
 
+    
     <form asp-controller="Organiser"
           asp-action="CreateEvent"
-          method="post">
+          method="post"
+          enctype="multipart/form-data">
+
 
         @Html.AntiForgeryToken()
 
@@ -110,6 +113,26 @@
                    class="form-control" />
             <span asp-validation-for="EntryFee"
                   class="text-danger"></span>
+        </div>
+
+        
+        <div class="mb-3">
+            <label asp-for="EventImage" class="form-label">
+                Event Cover Image
+            </label>
+
+            <input asp-for="EventImage"
+                   type="file"
+                   class="form-control"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+            <span asp-validation-for="EventImage"
+                  class="text-danger"></span>
+
+            <small class="form-text text-muted">
+                Optional: Upload a JPG, PNG or WebP image
+                (maximum 5 MB).
+            </small>
         </div>
 
         <button type="submit" class="btn btn-primary">

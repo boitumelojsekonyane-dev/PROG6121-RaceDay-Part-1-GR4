@@ -14,7 +14,8 @@
     <form asp-controller="Organiser"
           asp-action="EditEvent"
           asp-route-id="@Model.EventID"
-          method="post">
+          method="post"
+          enctype="multipart/form-data">
 
         @Html.AntiForgeryToken()
 
@@ -148,6 +149,26 @@
 
             <span asp-validation-for="EntryFee"
                   class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="EventImage" class="form-label">
+                Event Cover Image
+            </label>
+
+            <input asp-for="EventImage"
+                   type="file"
+                   class="form-control"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+            <span asp-validation-for="EventImage"
+                  class="text-danger"></span>
+
+            <small class="form-text text-muted">
+                Optional: Upload a JPG, PNG or WebP image
+                (maximum 5 MB). Leave empty to retain
+                the existing cover image.
+            </small>
         </div>
 
         <button type="submit"

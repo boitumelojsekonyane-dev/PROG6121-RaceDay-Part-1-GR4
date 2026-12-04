@@ -1,5 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace RaceDay.MVC.Models
 {
@@ -50,5 +51,8 @@ namespace RaceDay.MVC.Models
         [Range(0, double.MaxValue)]
         [Display(Name = "Entry Fee (R)")]
         public decimal EntryFee { get; set; }
+
+        [Display(Name = "Event Cover Image")]
+        public IFormFile? EventImage { get; set; }
     }
 }

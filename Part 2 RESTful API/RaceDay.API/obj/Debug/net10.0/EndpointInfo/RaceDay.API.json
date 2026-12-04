@@ -614,6 +614,50 @@
         }
       }
     },
+    "/api/events/{id}/image": {
+      "put": {
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventImageRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventImageRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventImageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/results/event/{eventId}": {
       "get": {
         "tags": [
@@ -1379,6 +1423,19 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "UpdateEventImageRequest": {
+        "required": [
+          "imageBlobName"
+        ],
+        "type": "object",
+        "properties": {
+          "imageBlobName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string"
           }
         }
       },

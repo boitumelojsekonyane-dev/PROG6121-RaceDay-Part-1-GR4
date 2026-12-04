@@ -211,6 +211,42 @@ namespace RaceDay.API.Controllers
         }
 
 
+        [HttpPut("{id:int}/image")]
+        [Authorize(Roles = "Organiser")]
+        public async Task<IActionResult> UpdateEventImage(
+            int id,
+            [FromBody] UpdateEventImageRequest request)
+        {
+            var adminIdClaim = User.FindFirst("adminId")?.Value;
+
+            if (!int.TryParse(adminIdClaim, out int adminId))
+                return Forbid();
+
+            var raceEvent = await _context.Events
+                .FirstOrDefaultAsync(e => e.EventID == id);
+
+            if (raceEvent == null)
+                return NotFound("Event not found.");
+
+            if (raceEvent.AdminID != adminId)
+                return Forbid();
+
+            if (string.IsNullOrWhiteSpace(request.ImageBlobName))
+                return BadRequest("Image Blob name is required.");
+
+            raceEvent.ImageBlobName = request.ImageBlobName;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Message = "Event image updated successfully.",
+                raceEvent.EventID,
+                raceEvent.ImageBlobName
+            });
+        }
+
+
         // PUT: api/events/4
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Organiser")]

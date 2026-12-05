@@ -55,8 +55,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXENyZWF0ZUV2ZW50LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/DeleteCategory.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXERlbGV0ZUNhdGVnb3J5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/DeleteEvent.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXERlbGV0ZUV2ZW50LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/EditCategory.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXEVkaXRDYXRlZ29yeS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/EditEvent.cshtml]

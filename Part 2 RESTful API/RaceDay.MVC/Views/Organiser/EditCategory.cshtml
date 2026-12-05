@@ -1,0 +1,121 @@
+﻿@model RaceDay.MVC.Models.EventCategoryViewModel
+
+@{
+    ViewData["Title"] = "Edit Event Category";
+}
+
+<div class="container mt-4">
+
+    <h2>Edit Event Category</h2>
+
+    @if (ViewBag.EventTitle != null)
+    {
+        <p class="text-muted">
+            Event: @ViewBag.EventTitle
+        </p>
+    }
+
+    <form asp-controller="Organiser"
+          asp-action="EditCategory"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="EventID" type="hidden" />
+        <input asp-for="EventCategoryID" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryName"
+                   class="form-label">
+                Category Name
+            </label>
+
+            <input asp-for="CategoryName"
+                   class="form-control" />
+
+            <span asp-validation-for="CategoryName"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description"
+                   class="form-label">
+                Description
+            </label>
+
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="4"></textarea>
+
+            <span asp-validation-for="Description"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="MinAge"
+                       class="form-label">
+                    Minimum Age
+                </label>
+
+                <input asp-for="MinAge"
+                       type="number"
+                       class="form-control" />
+
+                <span asp-validation-for="MinAge"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="MaxAge"
+                       class="form-label">
+                    Maximum Age
+                </label>
+
+                <input asp-for="MaxAge"
+                       type="number"
+                       class="form-control" />
+
+                <span asp-validation-for="MaxAge"
+                      class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DistanceKm"
+                   class="form-label">
+                Distance (km)
+            </label>
+
+            <input asp-for="DistanceKm"
+                   type="number"
+                   step="0.01"
+                   class="form-control" />
+
+            <span asp-validation-for="DistanceKm"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit"
+                class="btn btn-success">
+            Save Changes
+        </button>
+
+        <a asp-action="ManageCategories"
+           asp-route-eventId="@Model.EventID"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

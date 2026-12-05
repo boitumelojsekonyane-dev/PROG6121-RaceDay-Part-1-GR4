@@ -837,6 +837,295 @@ namespace RaceDay.MVC.Controllers
             return View(model);
         }
 
+        // GET: Organiser/EditCategory
+        [HttpGet]
+        public async Task<IActionResult> EditCategory(
+            int eventId, int categoryId)
+        {
+            if (eventId <= 0 || categoryId <= 0)
+                return BadRequest();
+
+            var token = HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(token))
+                return RedirectToAction("Login", "Account");
+
+            var adminIdClaim = User.FindFirst("adminId")?.Value;
+
+            if (!int.TryParse(adminIdClaim, out int adminId))
+                return Forbid();
+
+            try
+            {
+                var eventData =
+                    await _eventService.GetEventByIdAsync(eventId);
+
+                if (!eventData.HasValue)
+                    return NotFound();
+
+                if (eventData.Value.GetProperty("adminID")
+                    .GetInt32() != adminId)
+                {
+                    return Forbid();
+                }
+
+                var categoryData =
+                    await _eventService.GetEventCategoryByIdAsync(
+                        eventId, categoryId);
+
+                if (!categoryData.HasValue)
+                    return NotFound();
+
+                var category = categoryData.Value;
+
+                var model = new EventCategoryViewModel
+                {
+                    EventCategoryID = categoryId,
+                    EventID = eventId,
+
+                    CategoryName =
+                        category.GetProperty("categoryName")
+                            .GetString() ?? "",
+
+                    Description =
+                        category.GetProperty("description")
+                            .GetString() ?? "",
+
+                    MinAge =
+                        category.GetProperty("minAge")
+                            .Deserialize<int?>(),
+
+                    MaxAge =
+                        category.GetProperty("maxAge")
+                            .Deserialize<int?>(),
+
+                    DistanceKm =
+                        category.GetProperty("distanceKm")
+                            .GetDecimal()
+                };
+
+                ViewBag.EventTitle =
+                    eventData.Value.GetProperty("title").GetString();
+
+                return View(model);
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "Unable to load the selected category.";
+
+                return RedirectToAction(
+                    nameof(ManageCategories),
+                    new { eventId });
+            }
+        }
+
+        // POST: Organiser/EditCategory
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditCategory(
+            EventCategoryViewModel model)
+        {
+            if (model.EventID <= 0 ||
+                model.EventCategoryID <= 0)
+            {
+                return BadRequest();
+            }
+
+            var token = HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(token))
+                return RedirectToAction("Login", "Account");
+
+            if (model.MinAge.HasValue &&
+                model.MaxAge.HasValue &&
+                model.MinAge > model.MaxAge)
+            {
+                ModelState.AddModelError(
+                    nameof(model.MaxAge),
+                    "Maximum age cannot be less than minimum age.");
+            }
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                using var response =
+                    await _eventService.UpdateEventCategoryAsync(
+                        model.EventID,
+                        model.EventCategoryID,
+                        new
+                        {
+                            model.CategoryName,
+                            model.Description,
+                            model.MinAge,
+                            model.MaxAge,
+                            model.DistanceKm
+                        },
+                        token);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] =
+                        "Event category updated successfully!";
+
+                    return RedirectToAction(
+                        nameof(ManageCategories),
+                        new { eventId = model.EventID });
+                }
+
+                if (response.StatusCode ==
+                    System.Net.HttpStatusCode.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                if (response.StatusCode ==
+                    System.Net.HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                var error =
+                    await response.Content.ReadAsStringAsync();
+
+                ModelState.AddModelError(
+                    "",
+                    $"Category update failed: {error}");
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "The event service is temporarily unavailable.");
+            }
+
+            return View(model);
+        }
+
+        // GET: Organiser/DeleteCategory
+        [HttpGet]
+        public async Task<IActionResult> DeleteCategory(
+            int eventId, int categoryId)
+        {
+            if (eventId <= 0 || categoryId <= 0)
+                return BadRequest();
+
+            var token = HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(token))
+                return RedirectToAction("Login", "Account");
+
+            var adminIdClaim = User.FindFirst("adminId")?.Value;
+
+            if (!int.TryParse(adminIdClaim, out int adminId))
+                return Forbid();
+
+            try
+            {
+                var eventData =
+                    await _eventService.GetEventByIdAsync(eventId);
+
+                if (!eventData.HasValue)
+                    return NotFound();
+
+                if (eventData.Value.GetProperty("adminID")
+                    .GetInt32() != adminId)
+                {
+                    return Forbid();
+                }
+
+                var categoryData =
+                    await _eventService.GetEventCategoryByIdAsync(
+                        eventId, categoryId);
+
+                if (!categoryData.HasValue)
+                    return NotFound();
+
+                ViewBag.EventID = eventId;
+                ViewBag.EventCategoryID = categoryId;
+
+                ViewBag.EventTitle =
+                    eventData.Value.GetProperty("title").GetString();
+
+                ViewBag.CategoryName =
+                    categoryData.Value.GetProperty("categoryName")
+                        .GetString();
+
+                return View();
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "Unable to load the selected category.";
+
+                return RedirectToAction(
+                    nameof(ManageCategories),
+                    new { eventId });
+            }
+        }
+
+        // POST: Organiser/DeleteCategory
+        [HttpPost]
+        [ActionName("DeleteCategory")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCategoryConfirmed(
+            int eventId, int categoryId)
+        {
+            if (eventId <= 0 || categoryId <= 0)
+                return BadRequest();
+
+            var token = HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(token))
+                return RedirectToAction("Login", "Account");
+
+            try
+            {
+                using var response =
+                    await _eventService.DeleteEventCategoryAsync(
+                        eventId, categoryId, token);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    TempData["SuccessMessage"] =
+                        "Event category deleted successfully!";
+
+                    return RedirectToAction(
+                        nameof(ManageCategories),
+                        new { eventId });
+                }
+
+                if (response.StatusCode ==
+                    System.Net.HttpStatusCode.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                if (response.StatusCode ==
+                    System.Net.HttpStatusCode.NotFound)
+                {
+                    return NotFound();
+                }
+
+                var error =
+                    await response.Content.ReadAsStringAsync();
+
+                TempData["ErrorMessage"] =
+                    $"Category deletion failed: {error}";
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "The event service is temporarily unavailable.";
+            }
+
+            return RedirectToAction(
+                nameof(ManageCategories),
+                new { eventId });
+        }
+
         // Populate the event type dropdown.
         private async Task LoadEventTypesAsync()
         {

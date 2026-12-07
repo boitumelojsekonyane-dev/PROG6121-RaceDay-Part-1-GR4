@@ -89,9 +89,19 @@
   },
   {
     "ContainingType": "RaceDay.API.Controllers.EnrolmentsController",
-    "Method": "CreateEnrolment",
+    "Method": "GetMyEnrolments",
     "RelativePath": "api/enrolments",
     "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "RaceDay.API.Controllers.EnrolmentsController",
+    "Method": "CreateEnrolment",
+    "RelativePath": "api/enrolments",
+    "HttpMethod": "",
     "IsController": true,
     "Order": 0,
     "Parameters": [
@@ -117,6 +127,16 @@
         "IsRequired": true
       }
     ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "RaceDay.API.Controllers.EnrolmentsController",
+    "Method": "GetMyEnrolments",
+    "RelativePath": "api/enrolments/my-enrolments",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
     "ReturnTypes": []
   },
   {

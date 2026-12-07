@@ -224,6 +224,14 @@
                                         </div>
                                     }
 
+                                    else if (!string.Equals(status, "Upcoming",
+                        StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <div class="alert alert-secondary mb-0">
+                                            Registration is unavailable for this event.
+                                        </div>
+                                    }
+
                                     else if (User.Identity?.IsAuthenticated == true &&
                                              User.IsInRole("Participant"))
                                     {

@@ -1,0 +1,213 @@
+﻿@model List<System.Text.Json.JsonElement>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Enrolments - RACEDAY";
+
+    string GetValue(JsonElement item, string property)
+    {
+        if (item.ValueKind == JsonValueKind.Object &&
+            item.TryGetProperty(property, out var value) &&
+            value.ValueKind != JsonValueKind.Null)
+        {
+            return value.ToString();
+        }
+
+        return "Not specified";
+    }
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold">My Enrolments</h2>
+
+            <p class="text-muted">
+                View and manage your registered RACEDAY events.
+            </p>
+        </div>
+
+        <a asp-controller="Participant"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    else if (Model == null || Model.Count == 0)
+    {
+        <div class="card shadow-sm border-0 rounded-4">
+
+            <div class="card-body text-center py-5">
+
+                <h4>No Enrolments Yet</h4>
+
+                <p class="text-muted">
+                    You have not enrolled in any events.
+                    Explore our upcoming events and begin
+                    your RACEDAY journey.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-dark">
+                    Browse Events
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+            Total enrolments: <strong>@Model.Count</strong>
+        </p>
+
+        <div class="row g-4">
+
+            @foreach (var enrolment in Model)
+            {
+                string eventStatus =
+                    GetValue(enrolment, "eventStatus");
+
+                string paymentStatus =
+                    GetValue(enrolment, "paymentStatus");
+
+                string eventStatusClass =
+                    eventStatus == "Registered"
+                        ? "bg-success"
+                        : eventStatus == "Cancelled"
+                            ? "bg-danger"
+                            : "bg-secondary";
+
+                string paymentStatusClass =
+                    paymentStatus == "Paid"
+                        ? "bg-success"
+                        : paymentStatus == "Pending"
+                            ? "bg-warning text-dark"
+                            : "bg-secondary";
+
+                <div class="col-md-6">
+
+                    <div class="card h-100 shadow-sm
+                        border-0 rounded-4">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex
+                                justify-content-between
+                                align-items-start gap-2">
+
+                                <h4 class="fw-bold">
+                                    @GetValue(enrolment, "eventTitle")
+                                </h4>
+
+                                <span class="badge @eventStatusClass">
+                                    @eventStatus
+                                </span>
+
+                            </div>
+
+                            <p class="text-muted">
+                                @GetValue(enrolment, "categoryName")
+                            </p>
+
+                            <hr />
+
+                            <p>
+                                <strong>Event Date:</strong>
+                                @GetValue(enrolment, "eventDate")
+                            </p>
+
+                            <p>
+                                <strong>Start Time:</strong>
+                                @GetValue(enrolment, "startTime")
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                @GetValue(enrolment, "location")
+                            </p>
+
+                            <p>
+                                <strong>Distance:</strong>
+                                @GetValue(enrolment, "distanceKm") km
+                            </p>
+
+                            <hr />
+
+                            <p>
+                                <strong>Confirmation Code:</strong>
+                            </p>
+
+                            <div class="bg-light rounded-3
+                                p-3 text-center mb-3">
+
+                                <span class="fw-bold fs-5">
+                                    @GetValue(enrolment,
+                                        "confirmationCode")
+                                </span>
+
+                            </div>
+
+                            <p>
+                                <strong>Payment Status:</strong>
+
+                                <span class="badge @paymentStatusClass">
+                                    @paymentStatus
+                                </span>
+                            </p>
+
+                            <p>
+                                <strong>Amount Paid:</strong>
+                                R @GetValue(enrolment, "amountPaid")
+                            </p>
+
+                            <p>
+                                <strong>Enrolment Date:</strong>
+                                @GetValue(enrolment, "enrolmentDate")
+                            </p>
+
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@GetValue(enrolment, "eventID")"
+                               class="btn btn-outline-dark w-100 mt-3">
+                                View Event Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

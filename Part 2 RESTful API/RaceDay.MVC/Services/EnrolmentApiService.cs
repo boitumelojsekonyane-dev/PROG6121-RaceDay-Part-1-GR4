@@ -15,6 +15,29 @@ namespace RaceDay.MVC.Services
             _httpClient = httpClient;
         }
 
+        // Retrieve the authenticated participant's enrolments.
+        public async Task<List<JsonElement>> GetMyEnrolmentsAsync(
+            string accessToken)
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                "api/enrolments/my-enrolments");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer", accessToken);
+
+            using var response =
+                await _httpClient.SendAsync(request);
+
+            response.EnsureSuccessStatusCode();
+
+            var enrolments = await response.Content
+                .ReadFromJsonAsync<List<JsonElement>>();
+
+            return enrolments ?? new List<JsonElement>();
+        }
+
         public async Task<string> CreateEnrolmentAsync(
             int eventCategoryId,
             string accessToken)

@@ -47,6 +47,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/CaptureResult.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXENhcHR1cmVSZXN1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/CreateCategory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXENyZWF0ZUNhdGVnb3J5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -71,6 +75,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXEVkaXRFdmVudC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/EditResult.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXEVkaXRSZXN1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -79,12 +87,28 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXE1hbmFnZUNhdGVnb3JpZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/ManageEnrolments.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXE1hbmFnZUVucm9sbWVudHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/ManageResults.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXE1hbmFnZVJlc3VsdHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Organiser/_ResultForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JnYW5pc2VyXF9SZXN1bHRGb3JtLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Participant/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFydGljaXBhbnRcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Participant/MyEnrolments.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFydGljaXBhbnRcTXlFbnJvbG1lbnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Participant/MyResults.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFydGljaXBhbnRcTXlSZXN1bHRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/boitu/OneDrive/Documents/GitHub/PROG6121-RaceDay-Part-1-GR4/Part 2 RESTful API/RaceDay.MVC/Views/Shared/Error.cshtml]

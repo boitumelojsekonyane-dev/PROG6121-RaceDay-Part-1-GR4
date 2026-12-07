@@ -1126,6 +1126,434 @@ namespace RaceDay.MVC.Controllers
                 new { eventId });
         }
 
+        // Display enrolments for an organiser's event.
+        [HttpGet]
+        public async Task<IActionResult> ManageEnrolments(
+            int eventId,
+            [FromServices] EnrolmentApiService enrolmentService)
+        {
+            if (eventId <= 0)
+            {
+                return BadRequest();
+            }
+
+            string? accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                TempData["ErrorMessage"] =
+                    "Your session has expired. Please log in again.";
+
+                return RedirectToAction("Login", "Account");
+            }
+
+            try
+            {
+                // The API verifies organiser ownership.
+                var participants =
+                    await enrolmentService.GetEventParticipantsAsync(
+                        eventId, accessToken);
+
+                var statistics =
+                    await enrolmentService.GetEventEnrolmentCountAsync(
+                        eventId);
+
+                var eventDetails =
+                    await _eventService.GetEventByIdAsync(eventId);
+
+                if (eventDetails == null)
+                {
+                    return NotFound();
+                }
+
+                ViewBag.EventID = eventId;
+
+                ViewBag.EventTitle =
+                    eventDetails.Value.GetProperty("title").GetString();
+
+                ViewBag.EnrolmentStatistics = statistics;
+
+                return View(participants);
+            }
+            catch (HttpRequestException ex)
+                when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                return Forbid();
+            }
+            catch (HttpRequestException ex)
+                when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                TempData["ErrorMessage"] = "Event not found.";
+
+                return RedirectToAction("Index");
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "Event enrolments are temporarily unavailable.";
+
+                return RedirectToAction("Index");
+            }
+            catch (JsonException)
+            {
+                TempData["ErrorMessage"] =
+                    "The enrolment information could not be loaded.";
+
+                return RedirectToAction("Index");
+            }
+        }
+
+        // Display registered participants and their race results.
+        [HttpGet]
+        public async Task<IActionResult> ManageResults(
+            int eventId,
+            [FromServices] ResultsApiService resultsService)
+        {
+            if (eventId <= 0)
+                return BadRequest();
+
+            var accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+                return RedirectToAction("Login", "Account");
+
+            try
+            {
+                var results = await resultsService
+                    .GetOrganiserResultsAsync(eventId, accessToken);
+
+                return View(results);
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                return Forbid();
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "Race results are temporarily unavailable.";
+
+                return RedirectToAction("Index");
+            }
+            catch (JsonException)
+            {
+                TempData["ErrorMessage"] =
+                    "Race results could not be loaded.";
+
+                return RedirectToAction("Index");
+            }
+        }
+
+
+        // Display the Capture Result form.
+        [HttpGet]
+        public async Task<IActionResult> CaptureResult(
+            int eventId,
+            int enrolmentId,
+            [FromServices] ResultsApiService resultsService)
+        {
+            if (eventId <= 0 || enrolmentId <= 0)
+                return BadRequest();
+
+            var accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+                return RedirectToAction("Login", "Account");
+
+            try
+            {
+                var eventResults = await resultsService
+                    .GetOrganiserResultsAsync(eventId, accessToken);
+
+                foreach (var participant in eventResults
+                    .GetProperty("participants").EnumerateArray())
+                {
+                    if (participant.GetProperty("enrolmentID")
+                        .GetInt32() != enrolmentId)
+                    {
+                        continue;
+                    }
+
+                    if (participant.GetProperty("resultID")
+                        .ValueKind != JsonValueKind.Null)
+                    {
+                        TempData["ErrorMessage"] =
+                            "A result already exists for this participant.";
+
+                        return RedirectToAction(
+                            "ManageResults", new { eventId });
+                    }
+
+                    var model = new ResultViewModel
+                    {
+                        EventID = eventId,
+                        EnrolmentID = enrolmentId,
+
+                        EventTitle = eventResults
+                            .GetProperty("eventTitle").GetString(),
+
+                        ParticipantName =
+                            participant.GetProperty("firstName").GetString()
+                            + " " +
+                            participant.GetProperty("surname").GetString(),
+
+                        CategoryName = participant.GetProperty("categoryName").GetString(),
+                        DistanceKm = participant.GetProperty("distanceKm").Deserialize<decimal?>()
+                    };
+
+                    return View(model);
+                }
+
+                TempData["ErrorMessage"] =
+                    "An eligible enrolment could not be found.";
+
+                return RedirectToAction(
+                    "ManageResults", new { eventId });
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                return Forbid();
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "Participant information could not be loaded.";
+
+                return RedirectToAction("Index");
+            }
+            catch (JsonException)
+            {
+                TempData["ErrorMessage"] =
+                    "Participant information could not be processed.";
+
+                return RedirectToAction("Index");
+            }
+        }
+
+
+        // Save a new race result.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CaptureResult(
+            ResultViewModel model,
+            [FromServices] ResultsApiService resultsService)
+        {
+            var accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+                return RedirectToAction("Login", "Account");
+
+            if (model.StartTime.HasValue &&
+                model.FinishTime.HasValue &&
+                model.FinishTime.Value <= model.StartTime.Value)
+            {
+                ModelState.AddModelError(
+                    nameof(model.FinishTime),
+                    "Finish time must be after start time.");
+            }
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                var message = await resultsService.CreateResultAsync(
+                    new
+                    {
+                        model.EnrolmentID,
+                        model.PositionCategory,
+                        model.OverallPosition,
+                        model.StartTime,
+                        model.FinishTime
+                    },
+                    accessToken);
+
+                TempData["SuccessMessage"] = message;
+
+                return RedirectToAction(
+                    "ManageResults",
+                    new { eventId = model.EventID });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "The race result could not be saved.");
+            }
+
+            return View(model);
+        }
+
+
+        // Display the Edit Result form.
+        [HttpGet]
+        public async Task<IActionResult> EditResult(
+            int resultId,
+            [FromServices] ResultsApiService resultsService)
+        {
+            if (resultId <= 0)
+                return BadRequest();
+
+            var accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+                return RedirectToAction("Login", "Account");
+
+            try
+            {
+                var result = await resultsService
+                    .GetResultByIdAsync(resultId, accessToken);
+
+                var model = new ResultViewModel
+                {
+                    ResultID = result.GetProperty("resultID")
+                        .GetInt32(),
+
+                    EventID = result.GetProperty("eventID")
+                        .GetInt32(),
+
+                    EnrolmentID = result.GetProperty("enrolmentID")
+                        .GetInt32(),
+
+                    EventTitle = result.GetProperty("eventTitle")
+                        .GetString(),
+
+                    ParticipantName =
+                        result.GetProperty("firstName").GetString()
+                        + " " +
+                        result.GetProperty("surname").GetString(),
+
+                    CategoryName = result.GetProperty("categoryName").GetString(),
+                    DistanceKm = result.GetProperty("distanceKm").Deserialize<decimal?>(),
+
+                    PositionCategory = result
+                        .GetProperty("positionCategory")
+                        .Deserialize<int?>(),
+
+                    OverallPosition = result
+                        .GetProperty("overallPosition")
+                        .Deserialize<int?>(),
+
+                    PaceMinKm = result
+                        .GetProperty("paceMinKm")
+                        .Deserialize<decimal?>(),
+
+                    StartTime = result
+                        .GetProperty("startTime")
+                        .Deserialize<TimeOnly?>(),
+
+                    FinishTime = result
+                        .GetProperty("finishTime")
+                        .Deserialize<TimeOnly?>()
+                };
+
+                return View(model);
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                return Forbid();
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "The race result could not be loaded.";
+
+                return RedirectToAction("Index");
+            }
+            catch (JsonException)
+            {
+                TempData["ErrorMessage"] =
+                    "The race result could not be processed.";
+
+                return RedirectToAction("Index");
+            }
+        }
+
+
+        // Save changes to an existing race result.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditResult(
+            ResultViewModel model,
+            [FromServices] ResultsApiService resultsService)
+        {
+            if (model.ResultID <= 0)
+                return BadRequest();
+
+            var accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+                return RedirectToAction("Login", "Account");
+
+            if (model.StartTime.HasValue &&
+                model.FinishTime.HasValue &&
+                model.FinishTime.Value <= model.StartTime.Value)
+            {
+                ModelState.AddModelError(
+                    nameof(model.FinishTime),
+                    "Finish time must be after start time.");
+            }
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                var message = await resultsService.UpdateResultAsync(
+     model.ResultID,
+     new
+     {
+         model.EnrolmentID,
+         model.PositionCategory,
+         model.OverallPosition,
+         model.StartTime,
+         model.FinishTime
+     },
+     accessToken);
+
+                TempData["SuccessMessage"] = message;
+
+                return RedirectToAction(
+                    "ManageResults",
+                    new { eventId = model.EventID });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "The race result could not be updated.");
+            }
+
+            return View(model);
+        }
+
         // Populate the event type dropdown.
         private async Task LoadEventTypesAsync()
         {

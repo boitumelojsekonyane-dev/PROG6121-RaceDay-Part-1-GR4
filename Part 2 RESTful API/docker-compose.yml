@@ -1,0 +1,44 @@
+﻿services:
+  api:
+    container_name: raceday-api-part3
+    build:
+      context: .
+      dockerfile: RaceDay.API/Dockerfile
+    ports:
+      - "127.0.0.1:7256:8081"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "https://+:8081"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/raceday.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "${RACEDAY_CERT_PASSWORD:?Certificate password required}"
+      ConnectionStrings__RaceDayConnection: "${RACEDAY_SQL_CONNECTION:?Database connection required}"
+      Jwt__Key: "${RACEDAY_JWT_KEY:?JWT key required}"
+      Jwt__Issuer: RaceDay.API
+      Jwt__Audience: RaceDay.Client
+      Jwt__ExpiryMinutes: "60"
+      AzureStorage__ConnectionString: "UseDevelopmentStorage=true;DevelopmentStorageProxyUri=http://host.docker.internal"
+      AzureStorage__ContainerName: event-images
+    volumes:
+      - "${USERPROFILE}/.aspnet/https:/https:ro"
+
+  mvc:
+    container_name: raceday-mvc-part3
+    build:
+      context: .
+      dockerfile: RaceDay.MVC/Dockerfile
+    ports:
+      - "127.0.0.1:8085:8081"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "https://+:8081"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/raceday.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "${RACEDAY_CERT_PASSWORD:?Certificate password required}"
+      ApiSettings__BaseUrl: "https://api:8081/"
+      ApiSettings__PublicBaseUrl: "https://localhost:7256/"
+      Jwt__Key: "${RACEDAY_JWT_KEY:?JWT key required}"
+      Jwt__Issuer: RaceDay.API
+      Jwt__Audience: RaceDay.Client
+    volumes:
+      - "${USERPROFILE}/.aspnet/https:/https:ro"
+    depends_on:
+      - api

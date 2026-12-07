@@ -1,0 +1,254 @@
+﻿@model List<System.Text.Json.JsonElement>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Race Results";
+
+    string GetValue(JsonElement item, string property)
+    {
+        if (item.TryGetProperty(property, out var value) &&
+            value.ValueKind != JsonValueKind.Null &&
+            value.ValueKind != JsonValueKind.Undefined)
+        {
+            return value.ToString();
+        }
+
+        return "Not recorded";
+    }
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4">
+
+        <div>
+            <h2>My Race Results</h2>
+
+            <p class="text-muted">
+                View your race achievements and performance history.
+            </p>
+        </div>
+
+        <a asp-controller="Participant"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="card shadow-sm text-center p-5">
+
+            <h4>No Race Results Yet</h4>
+
+            <p class="text-muted">
+                Your official race results will appear here
+                once an organiser has recorded your performance.
+            </p>
+
+            <div>
+                <a asp-controller="Participant"
+                   asp-action="MyEnrolments"
+                   class="btn btn-outline-primary">
+                    My Enrolments
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Browse Events
+                </a>
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <h6>Total Race Results</h6>
+
+                <h2 class="text-primary">
+                    @Model.Count
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="row g-4">
+
+            @foreach (var result in Model)
+            {
+                var eventDate = result
+                    .GetProperty("eventDate")
+                    .Deserialize<DateOnly>();
+
+                var startTime = result
+                    .GetProperty("startTime")
+                    .Deserialize<TimeOnly?>();
+
+                var finishTime = result
+                    .GetProperty("finishTime")
+                    .Deserialize<TimeOnly?>();
+
+                string duration = "Not recorded";
+
+                if (startTime.HasValue &&
+                    finishTime.HasValue &&
+                    finishTime.Value > startTime.Value)
+                {
+                    var elapsed =
+                        finishTime.Value - startTime.Value;
+
+                    duration = elapsed.ToString(@"hh\:mm\:ss");
+                }
+
+                <div class="col-lg-6">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-header bg-dark text-white">
+
+                            <h5 class="mb-0">
+                                @GetValue(result, "eventTitle")
+                            </h5>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <span class="badge bg-success mb-3">
+                                Official Result
+                            </span>
+
+                            <p>
+                                <strong>Event Date:</strong>
+                                @eventDate.ToString("dd MMMM yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                @GetValue(result, "location")
+                            </p>
+
+                            <p>
+                                <strong>Category:</strong>
+                                @GetValue(result, "categoryName")
+                            </p>
+
+                            <p>
+                                <strong>Distance:</strong>
+                                @GetValue(result, "distanceKm") km
+                            </p>
+
+                            <hr />
+
+                            <div class="row g-3 text-center">
+
+                                <div class="col-6">
+
+                                    <div class="border rounded p-3">
+
+                                        <small>Category Position</small>
+
+                                        <h4 class="text-primary mt-2">
+                                            @GetValue(result, "positionCategory")
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <div class="border rounded p-3">
+
+                                        <small>Overall Position</small>
+
+                                        <h4 class="text-success mt-2">
+                                            @GetValue(result, "overallPosition")
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <div class="border rounded p-3">
+
+                                        <small>Race Duration</small>
+
+                                        <h4 class="mt-2">
+                                            @duration
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <div class="border rounded p-3">
+
+                                        <small>Pace (min/km)</small>
+
+                                        <h4 class="mt-2">
+                                            @GetValue(result, "paceMinKm")
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <hr />
+
+                            <p>
+                                <strong>Start Time:</strong>
+                                @GetValue(result, "startTime")
+                            </p>
+
+                            <p>
+                                <strong>Finish Time:</strong>
+                                @GetValue(result, "finishTime")
+                            </p>
+
+                            <p>
+                                <strong>Confirmation Code:</strong>
+                                @GetValue(result, "confirmationCode")
+                            </p>
+
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@GetValue(result, "eventID")"
+                               class="btn btn-outline-primary">
+
+                                View Event Details
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

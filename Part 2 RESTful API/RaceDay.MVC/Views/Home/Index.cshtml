@@ -1,10 +1,17 @@
 ﻿@using System.Text.Json
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 @{
     ViewData["Title"] = "RACEDAY - Upcoming Events";
 
     var events = ViewBag.Events as List<JsonElement>
         ?? new List<JsonElement>();
+
+    var publicApiUrl = (
+        Configuration["ApiSettings:PublicBaseUrl"]
+        ?? Configuration["ApiSettings:BaseUrl"]
+        ?? "https://localhost:7255/"
+    ).TrimEnd('/');
 
     string GetValue(JsonElement item, string name)
     {
@@ -21,6 +28,7 @@
 <div class="container mt-5">
 
     <div class="text-center mb-5">
+
         <h1 class="display-4 fw-bold">
             Welcome to RACEDAY
         </h1>
@@ -29,6 +37,7 @@
             Discover events. Challenge yourself.
             Celebrate every finish line.
         </p>
+
     </div>
 
     <h2 class="mb-4">Available Events</h2>
@@ -56,19 +65,21 @@
                     <div class="card h-100 shadow-sm">
 
                         @{
-                            var imageBlobName = GetValue(raceEvent, "imageBlobName");
+                            var imageBlobName =
+                                GetValue(raceEvent, "imageBlobName");
+
+                            var imageUrl =
+                                $"{publicApiUrl}/api/event-images/{Uri.EscapeDataString(imageBlobName)}";
                         }
 
-                        
                         @if (!string.IsNullOrWhiteSpace(imageBlobName)
                              && imageBlobName != "Not available")
                         {
-                            <img src="@($"https://localhost:7255/api/event-images/{Uri.EscapeDataString(imageBlobName)}")"
+                            <img src="@imageUrl"
                                  class="card-img-top"
                                  alt="@($"Photograph of {GetValue(raceEvent, "title")}")"
                                  style="height: 200px; object-fit: cover;" />
                         }
-
 
                         <div class="card-body">
 
@@ -97,15 +108,13 @@
 
                         </div>
 
-                        
                         <div class="card-footer bg-white border-0 pb-3">
-                            
+
                             @if (int.TryParse(
                                 GetValue(raceEvent, "eventID") != "Not available"
                                     ? GetValue(raceEvent, "eventID")
                                     : GetValue(raceEvent, "eventId"),
                                 out int eventId))
-
                             {
                                 <a asp-controller="Home"
                                    asp-action="Details"
@@ -114,8 +123,8 @@
                                     View Details
                                 </a>
                             }
-                        </div>
 
+                        </div>
 
                     </div>
 

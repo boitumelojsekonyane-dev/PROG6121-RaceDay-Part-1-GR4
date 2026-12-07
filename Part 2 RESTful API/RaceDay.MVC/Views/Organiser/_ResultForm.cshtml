@@ -1,0 +1,289 @@
+﻿@model RaceDay.MVC.Models.ResultViewModel
+@using System.Globalization
+
+@{
+    var isEdit = Model.ResultID > 0;
+    var actionName = isEdit ? "EditResult" : "CaptureResult";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+
+        <h4 class="mb-3">Race Information</h4>
+
+        <div class="row mb-4">
+
+            <div class="col-md-6 mb-3">
+                <strong>Event</strong>
+                <p class="text-muted">@Model.EventTitle</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Participant</strong>
+                <p class="text-muted">@Model.ParticipantName</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Category</strong>
+                <p class="text-muted">@Model.CategoryName</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Race Distance</strong>
+                <p class="text-muted">
+                    @(Model.DistanceKm.HasValue
+                        ? Model.DistanceKm.Value.ToString("0.##") + " km"
+                        : "Unavailable")
+                </p>
+            </div>
+
+        </div>
+
+        <hr />
+
+        <form asp-controller="Organiser"
+              asp-action="@actionName"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="ResultID" type="hidden" />
+            <input asp-for="EventID" type="hidden" />
+            <input asp-for="EnrolmentID" type="hidden" />
+            <input asp-for="EventTitle" type="hidden" />
+            <input asp-for="ParticipantName" type="hidden" />
+            <input asp-for="CategoryName" type="hidden" />
+            <input asp-for="DistanceKm" type="hidden" />
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3">
+            </div>
+
+            <h4 class="mb-3">Race Results</h4>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="PositionCategory"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="PositionCategory"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="PositionCategory"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="OverallPosition"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="OverallPosition"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="OverallPosition"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="StartTime"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="StartTime"
+                           asp-format="{0:HH:mm:ss}"
+                           type="time"
+                           step="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="StartTime"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="FinishTime"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="FinishTime"
+                           asp-format="{0:HH:mm:ss}"
+                           type="time"
+                           step="1"
+                           required
+                           class="form-control" />
+
+                    <span asp-validation-for="FinishTime"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label for="raceDuration"
+                           class="form-label">
+                        Total Race Duration
+                    </label>
+
+                    <input id="raceDuration"
+                           type="text"
+                           class="form-control bg-light"
+                           placeholder="HH:MM:SS"
+                           readonly />
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label for="calculatedPace"
+                           class="form-label">
+                        Calculated Pace (min/km)
+                    </label>
+
+                    <input id="calculatedPace"
+                           type="text"
+                           class="form-control bg-light"
+                           placeholder="Automatically calculated"
+                           data-distance="@(Model.DistanceKm?.ToString(CultureInfo.InvariantCulture) ?? "")"
+                           readonly />
+
+                    <small class="text-muted">
+                        Decimal minutes per kilometre.
+                        For example, 5.50 means 5 minutes
+                        and 30 seconds per kilometre.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-info mt-3">
+                Race duration and pace are automatically calculated
+                using the start time, finish time and registered
+                category distance.
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    @(isEdit ? "Update Result" : "Save Result")
+
+                </button>
+
+                <a asp-controller="Organiser"
+                   asp-action="ManageResults"
+                   asp-route-eventId="@Model.EventID"
+                   class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+    (function () {
+
+        const calculateResults = () => {
+
+            const startInput =
+                document.getElementById("StartTime");
+
+            const finishInput =
+                document.getElementById("FinishTime");
+
+            const paceInput =
+                document.getElementById("calculatedPace");
+
+            const durationInput =
+                document.getElementById("raceDuration");
+
+            if (!(startInput instanceof HTMLInputElement) ||
+                !(finishInput instanceof HTMLInputElement) ||
+                !(paceInput instanceof HTMLInputElement) ||
+                !(durationInput instanceof HTMLInputElement)) {
+                return;
+            }
+
+            paceInput.value = "";
+            durationInput.value = "";
+
+            const start = startInput.valueAsNumber;
+            const finish = finishInput.valueAsNumber;
+
+            if (!Number.isFinite(start) ||
+                !Number.isFinite(finish) ||
+                finish <= start) {
+                return;
+            }
+
+            const durationSeconds =
+                Math.floor((finish - start) / 1000);
+
+            const hours =
+                Math.floor(durationSeconds / 3600);
+
+            const minutes =
+                Math.floor((durationSeconds % 3600) / 60);
+
+            const seconds =
+                durationSeconds % 60;
+
+            durationInput.value =
+                String(hours).padStart(2, "0") + ":" +
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+
+            const distance =
+                Number(paceInput.dataset.distance);
+
+            if (!Number.isFinite(distance) ||
+                distance <= 0) {
+                return;
+            }
+
+            const pace =
+                ((finish - start) / 60000) / distance;
+
+            paceInput.value = pace.toFixed(2);
+        };
+
+        document.getElementById("StartTime")
+            ?.addEventListener("input", calculateResults);
+
+        document.getElementById("FinishTime")
+            ?.addEventListener("input", calculateResults);
+
+        document.getElementById("StartTime")
+            ?.addEventListener("change", calculateResults);
+
+        document.getElementById("FinishTime")
+            ?.addEventListener("change", calculateResults);
+
+        calculateResults();
+
+    })();
+</script>

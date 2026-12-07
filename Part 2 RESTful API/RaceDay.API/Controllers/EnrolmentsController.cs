@@ -29,11 +29,67 @@ namespace RaceDay.API.Controllers
             if (!eventExists)
                 return NotFound(new { Message = "Event not found." });
 
-            var enrolmentCount = await _context.Enrolments.AsNoTracking()
-                .CountAsync(en => _context.EventCategories.Any(c =>
+            var query = _context.Enrolments.AsNoTracking()
+                .Where(en => _context.EventCategories.Any(c =>
                     c.EventCategoryID == en.EventCategoryID && c.EventID == eventId));
 
-            return Ok(new { EventID = eventId, TotalEnrolments = enrolmentCount });
+            var total = await query.CountAsync();
+            var active = await query.CountAsync(e => e.EventStatus == "Registered");
+            var cancelled = await query.CountAsync(e => e.EventStatus == "Cancelled");
+
+            return Ok(new
+            {
+                EventID = eventId,
+                TotalEnrolments = total,
+                ActiveEnrolments = active,
+                CancelledEnrolments = cancelled
+            });
+        }
+
+        // GET: api/enrolments/event/1/participants
+        [HttpGet("event/{eventId:int}/participants")]
+        [Authorize(Roles = "Organiser")]
+        public async Task<IActionResult> GetEventParticipants(int eventId)
+        {
+            if (!int.TryParse(User.FindFirstValue("adminId"), out int adminId))
+                return Unauthorized(new { Message = "Valid organiser authentication is required." });
+
+            var raceEvent = await _context.Events.AsNoTracking()
+                .FirstOrDefaultAsync(e => e.EventID == eventId && e.AdminID == adminId);
+
+            if (raceEvent == null)
+                return NotFound(new { Message = "Event not found or not owned by you." });
+
+            var enrolments = await (
+                from enrolment in _context.Enrolments.AsNoTracking()
+                join category in _context.EventCategories on enrolment.EventCategoryID equals category.EventCategoryID
+                join participant in _context.Participants on enrolment.ParticipantID equals participant.ParticipantID
+                where category.EventID == eventId
+                orderby participant.Surname, participant.FirstName, enrolment.EnrolmentID
+                select new
+                {
+                    enrolment.EnrolmentID,
+                    enrolment.ParticipantID,
+                    participant.FirstName,
+                    participant.Surname,
+                    category.EventCategoryID,
+                    category.CategoryName,
+                    enrolment.EnrolmentDate,
+                    enrolment.EventStatus,
+                    enrolment.PaymentStatus,
+                    enrolment.AmountPaid,
+                    enrolment.ConfirmationCode
+                }).ToListAsync();
+
+            return Ok(new
+            {
+                raceEvent.EventID,
+                EventTitle = raceEvent.Title,
+                TotalEnrolments = enrolments.Count,
+                ActiveEnrolments = enrolments.Count(e => e.EventStatus == "Registered"),
+                CancelledEnrolments = enrolments.Count(e => e.EventStatus == "Cancelled"),
+                Enrolments = enrolments
+            });
         }
 
         // PUT: api/enrolments/5/cancel
@@ -176,11 +232,21 @@ namespace RaceDay.API.Controllers
             if (category.MaxAge.HasValue && age > category.MaxAge.Value)
                 return BadRequest(new { Message = $"The maximum age for this category is {category.MaxAge.Value} years. Your age on the event date will be {age}." });
 
-            // Prevent duplicate enrolments in the same category.
-            var alreadyEnrolled = await _context.Enrolments.AnyAsync(e =>
-                e.ParticipantID == participantId && e.EventCategoryID == request.EventCategoryID);
+            // Prevent duplicate enrolments while allowing re-enrolment
+            // after a previous cancellation.
+            var alreadyEnrolled = await _context.Enrolments
+                .AnyAsync(e =>
+                    e.ParticipantID == participantId &&
+                    e.EventCategoryID == request.EventCategoryID &&
+                    e.EventStatus != "Cancelled");
+
             if (alreadyEnrolled)
-                return Conflict(new { Message = "You are already enrolled in this event category." });
+            {
+                return Conflict(new
+                {
+                    Message = "You are already enrolled in this event category."
+                });
+            }
 
             var confirmationCode = "RD-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
             var enrolment = new Enrolment

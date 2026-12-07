@@ -1,0 +1,228 @@
+﻿@model System.Text.Json.JsonElement
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Manage Enrolments";
+
+    string GetValue(JsonElement item, string property)
+    {
+        if (item.ValueKind == JsonValueKind.Object &&
+            item.TryGetProperty(property, out var value) &&
+            value.ValueKind != JsonValueKind.Null)
+        {
+            return value.ToString();
+        }
+
+        return "Not specified";
+    }
+
+    var enrolments = new List<JsonElement>();
+
+    if (Model.ValueKind == JsonValueKind.Object &&
+        Model.TryGetProperty("enrolments", out var enrolmentArray) &&
+        enrolmentArray.ValueKind == JsonValueKind.Array)
+    {
+        enrolments = enrolmentArray.EnumerateArray().ToList();
+    }
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between
+        align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold">Manage Enrolments</h2>
+
+            <p class="text-muted mb-0">
+                @ViewBag.EventTitle
+            </p>
+        </div>
+
+        <a asp-controller="Organiser"
+           asp-action="Index"
+           class="btn btn-outline-dark">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- Enrolment statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card bg-dark text-white shadow-sm h-100">
+                <div class="card-body text-center">
+
+                    <h6>Total Enrolments</h6>
+
+                    <h2 class="fw-bold">
+                        @GetValue(Model, "totalEnrolments")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm h-100">
+                <div class="card-body text-center">
+
+                    <h6>Active Enrolments</h6>
+
+                    <h2 class="fw-bold">
+                        @GetValue(Model, "activeEnrolments")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-danger text-white shadow-sm h-100">
+                <div class="card-body text-center">
+
+                    <h6>Cancelled Enrolments</h6>
+
+                    <h2 class="fw-bold">
+                        @GetValue(Model, "cancelledEnrolments")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Participant enrolment records -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">
+                Participant Enrolment Records
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (enrolments.Count == 0)
+            {
+                <div class="alert alert-info mb-0">
+                    No participants have enrolled in this event yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Participant</th>
+                                <th>Category</th>
+                                <th>Enrolment Date</th>
+                                <th>Confirmation Code</th>
+                                <th>Enrolment Status</th>
+                                <th>Payment Status</th>
+                                <th>Amount Paid</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var enrolment in enrolments)
+                            {
+                                string eventStatus =
+                                    GetValue(enrolment, "eventStatus");
+
+                                string paymentStatus =
+                                    GetValue(enrolment, "paymentStatus");
+
+                                string eventStatusClass =
+                                    eventStatus == "Registered"
+                                    ? "bg-success"
+                                    : eventStatus == "Cancelled"
+                                    ? "bg-danger"
+                                    : "bg-secondary";
+
+                                string paymentStatusClass =
+                                    paymentStatus == "Paid"
+                                    ? "bg-success"
+                                    : paymentStatus == "Pending"
+                                    ? "bg-warning text-dark"
+                                    : "bg-secondary";
+
+                                string enrolmentDate =
+                                    GetValue(enrolment, "enrolmentDate");
+
+                                if (DateTime.TryParse(enrolmentDate,
+                                    out var parsedDate))
+                                {
+                                    enrolmentDate =
+                                        parsedDate.ToString("dd MMM yyyy");
+                                }
+
+                                string amountPaid =
+                                    GetValue(enrolment, "amountPaid");
+
+                                if (decimal.TryParse(
+                                    amountPaid,
+                                    System.Globalization.NumberStyles.Number,
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    out var parsedAmount))
+                                {
+                                    amountPaid =
+                                        $"R{parsedAmount:F2}";
+                                }
+
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        @GetValue(enrolment, "firstName")
+                                        @GetValue(enrolment, "surname")
+                                    </td>
+
+                                    <td>
+                                        @GetValue(enrolment, "categoryName")
+                                    </td>
+
+                                    <td>
+                                        @enrolmentDate
+                                    </td>
+
+                                    <td>
+                                        @GetValue(enrolment, "confirmationCode")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge @eventStatusClass">
+                                            @eventStatus
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge @paymentStatusClass">
+                                            @paymentStatus
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @amountPaid
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

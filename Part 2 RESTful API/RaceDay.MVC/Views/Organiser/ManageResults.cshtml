@@ -1,0 +1,285 @@
+﻿@model System.Text.Json.JsonElement
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Manage Race Results";
+
+    string GetValue(JsonElement item, string property)
+    {
+        if (item.TryGetProperty(property, out var value) &&
+            value.ValueKind != JsonValueKind.Null &&
+            value.ValueKind != JsonValueKind.Undefined)
+        {
+            return value.ToString();
+        }
+
+        return "Not recorded";
+    }
+
+    var eventId = Model.GetProperty("eventID").GetInt32();
+
+    var participants = Model.GetProperty("participants");
+
+    var eventDate = Model.GetProperty("eventDate")
+        .Deserialize<DateOnly>();
+
+    var today = DateOnly.FromDateTime(
+        DateTime.UtcNow.AddHours(2));
+
+    var eventStatus = GetValue(Model, "statusOfEvent");
+
+    bool canCapture = eventDate <= today &&
+        !string.Equals(eventStatus, "Cancelled",
+            StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h2>Manage Race Results</h2>
+
+            <h5 class="text-muted">
+                @GetValue(Model, "eventTitle")
+            </h5>
+
+            <p class="text-muted">
+                @eventDate.ToString("dd MMMM yyyy")
+            </p>
+        </div>
+
+        <a asp-controller="Organiser"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success">
+            @successMessage
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+
+                    <h6>Total Participants</h6>
+
+                    <h2 class="text-primary">
+                        @GetValue(Model, "totalParticipants")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+
+                    <h6>Results Captured</h6>
+
+                    <h2 class="text-success">
+                        @GetValue(Model, "resultsCaptured")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+
+                    <h6>Results Outstanding</h6>
+
+                    <h2 class="text-warning">
+                        @GetValue(Model, "resultsOutstanding")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @if (!canCapture)
+    {
+        <div class="alert alert-info">
+
+            @if (eventStatus == "Cancelled")
+            {
+                <span>
+                    Results cannot be captured for a cancelled event.
+                </span>
+            }
+            else
+            {
+                <span>
+                    Results can only be captured once the event
+                    has started.
+                </span>
+            }
+
+        </div>
+    }
+
+    @if (participants.GetArrayLength() == 0)
+    {
+        <div class="alert alert-secondary">
+            There are no registered participants for this event.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-dark text-white">
+                Registered Participants
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-striped
+                              table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Participant</th>
+                            <th>Category</th>
+                            <th>Confirmation Code</th>
+                            <th>Category Position</th>
+                            <th>Overall Position</th>
+                            <th>Pace (min/km)</th>
+                            <th>Start Time</th>
+                            <th>Finish Time</th>
+                            <th>Result Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var participant in
+                            participants.EnumerateArray())
+                        {
+                            var enrolmentId = participant
+                                .GetProperty("enrolmentID")
+                                .GetInt32();
+
+                            var resultId = participant
+                                .GetProperty("resultID");
+
+                            bool hasResult =
+                                resultId.ValueKind ==
+                                JsonValueKind.Number;
+
+                            <tr>
+
+                                <td>
+                                    @GetValue(participant, "firstName")
+                                    @GetValue(participant, "surname")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "categoryName")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "confirmationCode")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "positionCategory")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "overallPosition")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "paceMinKm")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "startTime")
+                                </td>
+
+                                <td>
+                                    @GetValue(participant, "finishTime")
+                                </td>
+
+                                <td>
+                                    @if (hasResult)
+                                    {
+                                        <span class="badge bg-success">
+                                            Captured
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Outstanding
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    @if (!canCapture)
+                                    {
+                                        <button class="btn btn-secondary btn-sm"
+                                                disabled>
+                                            Unavailable
+                                        </button>
+                                    }
+                                    else if (hasResult)
+                                    {
+                                        <a asp-controller="Organiser"
+                                           asp-action="EditResult"
+                                           asp-route-resultId="@resultId.GetInt32()"
+                                           class="btn btn-outline-primary btn-sm">
+                                            Edit Result
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Organiser"
+                                           asp-action="CaptureResult"
+                                           asp-route-eventId="@eventId"
+                                           asp-route-enrolmentId="@enrolmentId"
+                                           class="btn btn-success btn-sm">
+                                            Capture Result
+                                        </a>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>

@@ -70,5 +70,54 @@ namespace RaceDay.MVC.Controllers
 
             return View(new List<JsonElement>());
         }
+
+        // Display the Participant's personal race results.
+        [HttpGet]
+        public async Task<IActionResult> MyResults(
+            [FromServices] ResultsApiService resultsService)
+        {
+            var accessToken =
+                HttpContext.Session.GetString("AccessToken");
+
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                TempData["ErrorMessage"] =
+                    "Your session has expired. Please log in again.";
+
+                return RedirectToAction("Login", "Account");
+            }
+
+            try
+            {
+                var results = await resultsService
+                    .GetMyResultsAsync(accessToken);
+
+                return View(results);
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                return Forbid();
+            }
+            catch (HttpRequestException)
+            {
+                ViewBag.ErrorMessage =
+                    "Your race results are temporarily unavailable.";
+
+                return View(new List<JsonElement>());
+            }
+            catch (JsonException)
+            {
+                ViewBag.ErrorMessage =
+                    "Your race results could not be loaded.";
+
+                return View(new List<JsonElement>());
+            }
+        }
     }
 }

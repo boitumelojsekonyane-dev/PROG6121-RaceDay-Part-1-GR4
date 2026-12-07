@@ -2,16 +2,37 @@
     ViewData["Title"] = "Participant Dashboard";
 }
 
-<div class="container py-5">
+<div class="container py-4">
 
-    <div class="text-center mb-5">
+    <section class="dashboard-header">
+
+        <span class="hero-eyebrow text-white">
+            RACEDAY | Participant Portal
+        </span>
 
         <h1 class="fw-bold">
-            RACEDAY Participant Dashboard
+            Participant Dashboard
         </h1>
 
         <p class="lead">
             @ViewBag.Message
+        </p>
+
+        <p class="mt-2">
+            Your race. Your pace. Your journey.
+        </p>
+
+    </section>
+
+    <div class="mb-4">
+
+        <h2 class="section-title">
+            Your RACEDAY Journey
+        </h2>
+
+        <p class="text-muted">
+            Discover events, manage your enrolments
+            and track your performance.
         </p>
 
     </div>
@@ -19,68 +40,107 @@
     <div class="row g-4">
 
         <!-- Discover Events -->
+
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
 
-                    <h3 class="h5">Discover Events</h3>
+            <div class="dashboard-card dashboard-card-blue d-flex flex-column">
 
-                    <p>
-                        Explore upcoming running,
-                        walking and cycling events.
-                    </p>
+                <div class="dashboard-icon"
+                     aria-hidden="true">
+                    🏁
+                </div>
+
+                <h3 class="h5">
+                    Discover Events
+                </h3>
+
+                <p class="text-muted">
+                    Explore upcoming running, walking
+                    and cycling events across South Africa.
+                </p>
+
+                <div class="mt-auto pt-3">
 
                     <a asp-controller="Home"
                        asp-action="Index"
-                       class="btn btn-dark">
+                       asp-fragment="available-events"
+                       class="btn btn-primary w-100">
+
                         Discover Events
+
                     </a>
 
                 </div>
+
             </div>
+
         </div>
 
         <!-- My Enrolments -->
+
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
 
-                    <h3 class="h5">My Enrolments</h3>
+            <div class="dashboard-card dashboard-card-green d-flex flex-column">
 
-                    <p>
-                        View your registered events
-                        and enrolment statuses.
-                    </p>
+                <div class="dashboard-icon"
+                     style="background-color: #EAF7EF;"
+                     aria-hidden="true">
+                    📅
+                </div>
+
+                <h3 class="h5">
+                    My Enrolments
+                </h3>
+
+                <p class="text-muted">
+                    View your registered events,
+                    manage your enrolments and check
+                    your registration statuses.
+                </p>
+
+                <div class="mt-auto pt-3">
 
                     <a asp-controller="Participant"
                        asp-action="MyEnrolments"
-                       class="btn btn-dark">
+                       class="btn btn-success w-100">
+
                         My Enrolments
+
                     </a>
 
                 </div>
+
             </div>
+
         </div>
 
         <!-- My Results -->
+
         <div class="col-md-4">
 
-            <div class="card shadow-sm h-100">
+            <div class="dashboard-card dashboard-card-orange d-flex flex-column">
 
-                <div class="card-body">
+                <div class="dashboard-icon"
+                     style="background-color: #FFF1DF;"
+                     aria-hidden="true">
+                    🏆
+                </div>
 
-                    <h5 class="card-title">
-                        My Results
-                    </h5>
+                <h3 class="h5">
+                    My Results
+                </h3>
 
-                    <p class="card-text">
-                        View your official race results, finishing
-                        positions, race duration and performance history.
-                    </p>
+                <p class="text-muted">
+                    View your official race results,
+                    finishing positions, race duration
+                    and performance history.
+                </p>
+
+                <div class="mt-auto pt-3">
 
                     <a asp-controller="Participant"
                        asp-action="MyResults"
-                       class="btn btn-success">
+                       class="btn btn-warning w-100">
 
                         View My Results
 

@@ -2,7 +2,7 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 @{
-    ViewData["Title"] = "RACEDAY - Upcoming Events";
+    ViewData["Title"] = "South Africa in Motion";
 
     var events = ViewBag.Events as List<JsonElement>
         ?? new List<JsonElement>();
@@ -13,34 +13,243 @@
         ?? "https://localhost:7255/"
     ).TrimEnd('/');
 
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+
     string GetValue(JsonElement item, string name)
     {
         if (item.ValueKind == JsonValueKind.Object &&
-            item.TryGetProperty(name, out var value))
+            item.TryGetProperty(name, out var value) &&
+            value.ValueKind != JsonValueKind.Null)
         {
             return value.ToString();
         }
 
         return "Not available";
     }
+
+    bool HasImage(JsonElement item)
+    {
+        var blobName = GetValue(item, "imageBlobName");
+
+        return !string.IsNullOrWhiteSpace(blobName)
+            && blobName != "Not available";
+    }
+
+    string GetImageUrl(JsonElement item)
+    {
+        return $"{publicApiUrl}/api/event-images/{Uri.EscapeDataString(GetValue(item, "imageBlobName"))}";
+    }
+
+    var featuredEvent = events.FirstOrDefault(e => HasImage(e));
 }
 
-<div class="container mt-5">
+<!-- Homepage Hero -->
 
-    <div class="text-center mb-5">
+<section class="raceday-hero">
 
-        <h1 class="display-4 fw-bold">
-            Welcome to RACEDAY
-        </h1>
+    <div class="row align-items-center g-4">
 
-        <p class="lead">
-            Discover events. Challenge yourself.
-            Celebrate every finish line.
+        <div class="col-lg-7">
+
+            <span class="hero-eyebrow">
+                South Africa in Motion
+            </span>
+
+            <h1 class="hero-title">
+                Your race.<br />
+                Your pace.<br />
+                <span class="hero-title-accent">
+                    Your journey.
+                </span>
+            </h1>
+
+            <div class="hero-accent-line"></div>
+
+            <p class="hero-description">
+                Discover exciting running, walking and cycling
+                events across South Africa. Challenge yourself,
+                connect with your community and celebrate
+                every finish line.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="#available-events"
+                   class="btn btn-primary btn-lg">
+                    Explore Events
+                </a>
+
+                @if (!isLoggedIn)
+                {
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="btn btn-warning btn-lg">
+                        Join RACEDAY
+                    </a>
+                }
+                else if (User.IsInRole("Participant"))
+                {
+                    <a asp-controller="Participant"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-lg">
+                        My Dashboard
+                    </a>
+                }
+                else if (User.IsInRole("Organiser"))
+                {
+                    <a asp-controller="Organiser"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-lg">
+                        Organiser Dashboard
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-5">
+
+            @if (featuredEvent.ValueKind == JsonValueKind.Object)
+            {
+                <img src="@GetImageUrl(featuredEvent)"
+                     class="hero-image"
+                     alt="@GetValue(featuredEvent, "title")" />
+            }
+            else
+            {
+                <div class="hero-visual">
+
+                    <span class="hero-visual-icon"
+                          aria-hidden="true">
+                        🏁
+                    </span>
+
+                    <h2>Every Finish Line Matters</h2>
+
+                    <span class="hero-visual-caption">
+                        RUN. WALK. CYCLE.
+                    </span>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Sporting Activities -->
+
+<section class="mb-5"
+         aria-labelledby="activities-heading">
+
+    <div class="text-center mb-4">
+
+        <span class="section-eyebrow">
+            Find Your Passion
+        </span>
+
+        <h2 id="activities-heading"
+            class="section-title">
+            Three ways to move. One community.
+        </h2>
+
+        <p class="text-muted">
+            Whatever your pace, there is a place for you.
         </p>
 
     </div>
 
-    <h2 class="mb-4">Available Events</h2>
+    <div class="row g-4">
+
+        <div class="col-md-4">
+
+            <div class="activity-card activity-running">
+
+                <span class="activity-icon"
+                      aria-hidden="true">
+                    🏃
+                </span>
+
+                <h3>Running</h3>
+
+                <p>
+                    From your first fun run to your next
+                    marathon, take on a new challenge.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="activity-card activity-walking">
+
+                <span class="activity-icon"
+                      aria-hidden="true">
+                    🚶
+                </span>
+
+                <h3>Walking</h3>
+
+                <p>
+                    Stay active, explore new places and
+                    enjoy every step with your community.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="activity-card activity-cycling">
+
+                <span class="activity-icon"
+                      aria-hidden="true">
+                    🚴
+                </span>
+
+                <h3>Cycling</h3>
+
+                <p>
+                    Discover exciting routes, build endurance
+                    and experience the freedom of cycling.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Available Events -->
+
+<section id="available-events"
+         aria-labelledby="events-heading">
+
+    <div class="mb-4">
+
+        <span class="section-eyebrow">
+            Discover Your Next Challenge
+        </span>
+
+        <h2 id="events-heading"
+            class="section-title">
+            Find your next finish line
+        </h2>
+
+        <p class="text-muted">
+            Explore sporting events and find the
+            perfect challenge for your journey.
+        </p>
+
+    </div>
 
     @if (ViewBag.ErrorMessage != null)
     {
@@ -60,55 +269,118 @@
 
             @foreach (var raceEvent in events)
             {
-                <div class="col-md-4">
+                var title = GetValue(raceEvent, "title");
+                var description = GetValue(raceEvent, "description");
+                var eventDate = GetValue(raceEvent, "eventDate");
+                var location = GetValue(raceEvent, "location");
+                var distance = GetValue(raceEvent, "distanceKm");
+                var status = GetValue(raceEvent, "statusOfEvent");
 
-                    <div class="card h-100 shadow-sm">
+                var formattedDate =
+                    DateOnly.TryParse(eventDate, out var parsedDate)
+                        ? parsedDate.ToString("dd MMMM yyyy")
+                        : eventDate;
 
-                        @{
-                            var imageBlobName =
-                                GetValue(raceEvent, "imageBlobName");
+                var statusClass = status.ToLowerInvariant() switch
+                {
+                    "upcoming" => "bg-success",
+                    "completed" => "bg-primary",
+                    "cancelled" => "bg-danger",
+                    _ => "bg-secondary"
+                };
 
-                            var imageUrl =
-                                $"{publicApiUrl}/api/event-images/{Uri.EscapeDataString(imageBlobName)}";
-                        }
+                <div class="col-lg-4 col-md-6">
 
-                        @if (!string.IsNullOrWhiteSpace(imageBlobName)
-                             && imageBlobName != "Not available")
+                    <article class="card raceday-event-card h-100">
+
+                        @if (HasImage(raceEvent))
                         {
-                            <img src="@imageUrl"
+                            <img src="@GetImageUrl(raceEvent)"
                                  class="card-img-top"
-                                 alt="@($"Photograph of {GetValue(raceEvent, "title")}")"
-                                 style="height: 200px; object-fit: cover;" />
+                                 alt="@($"Photograph of {title}")"
+                                 loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="event-image-placeholder"
+                                 aria-hidden="true">
+                                🏁
+                            </div>
                         }
 
                         <div class="card-body">
 
-                            <h5 class="card-title">
-                                @GetValue(raceEvent, "title")
-                            </h5>
+                            <div class="mb-3">
 
-                            <p class="card-text">
-                                @GetValue(raceEvent, "description")
+                                <span class="badge @statusClass">
+                                    @status
+                                </span>
+
+                            </div>
+
+                            <h3 class="card-title h5">
+                                @title
+                            </h3>
+
+                            <p class="event-description">
+                                @description
                             </p>
 
-                            <p>
-                                <strong>Date:</strong>
-                                @GetValue(raceEvent, "eventDate")
-                            </p>
+                            <hr />
 
-                            <p>
-                                <strong>Location:</strong>
-                                @GetValue(raceEvent, "location")
-                            </p>
+                            <div class="event-meta">
 
-                            <p>
-                                <strong>Distance:</strong>
-                                @GetValue(raceEvent, "distanceKm") km
-                            </p>
+                                <span class="event-meta-icon"
+                                      aria-hidden="true">
+                                    📅
+                                </span>
+
+                                <div>
+                                    <strong>Date</strong><br />
+                                    @formattedDate
+                                </div>
+
+                            </div>
+
+                            <div class="event-meta">
+
+                                <span class="event-meta-icon"
+                                      aria-hidden="true">
+                                    📍
+                                </span>
+
+                                <div>
+                                    <strong>Location</strong><br />
+                                    @location
+                                </div>
+
+                            </div>
+
+                            <div class="event-meta">
+
+                                <span class="event-meta-icon"
+                                      aria-hidden="true">
+                                    🏁
+                                </span>
+
+                                <div>
+                                    <strong>Distance</strong><br />
+
+                                    @if (distance != "Not available")
+                                    {
+                                        <span>@distance km</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Not available</span>
+                                    }
+                                </div>
+
+                            </div>
 
                         </div>
 
-                        <div class="card-footer bg-white border-0 pb-3">
+                        <div class="card-footer bg-white border-0 pb-4">
 
                             @if (int.TryParse(
                                 GetValue(raceEvent, "eventID") != "Not available"
@@ -119,14 +391,16 @@
                                 <a asp-controller="Home"
                                    asp-action="Details"
                                    asp-route-id="@eventId"
-                                   class="btn btn-dark w-100">
-                                    View Details
+                                   class="btn btn-primary w-100">
+
+                                    View Event Details
+
                                 </a>
                             }
 
                         </div>
 
-                    </div>
+                    </article>
 
                 </div>
             }
@@ -134,4 +408,33 @@
         </div>
     }
 
-</div>
+</section>
+
+<!-- Community Call to Action -->
+@if (!isLoggedIn)
+{
+    <section class="raceday-cta">
+
+        <span class="section-eyebrow">
+            Become Part of the Community
+        </span>
+
+        <h2>
+            Great journeys begin with a single step.
+        </h2>
+
+        <p class="mb-4">
+            Create your RACEDAY account, discover exciting
+            events and start your next adventure.
+        </p>
+
+        <a asp-controller="Account"
+           asp-action="Register"
+           class="btn btn-primary btn-lg">
+
+            Create an Account
+
+        </a>
+
+    </section>
+}

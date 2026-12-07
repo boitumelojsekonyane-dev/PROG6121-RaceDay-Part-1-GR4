@@ -9,30 +9,67 @@
         ?? User.FindFirst(ClaimTypes.Email)?.Value
         ?? "Runner";
 
-    var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                            .FirstOrDefault() ?? "Runner";
+    var firstName = fullName.Split(
+        ' ', StringSplitOptions.RemoveEmptyEntries)
+        .FirstOrDefault() ?? "Runner";
 }
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - RaceDay</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/RaceDay.MVC.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
 
-                <a class="navbar-brand"
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <meta name="description"
+          content="RACEDAY connects South African runners, walkers and cyclists with exciting sporting events." />
+
+    <meta name="theme-color" content="#164B91" />
+
+    <title>@ViewData["Title"] - RACEDAY</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/RaceDay.MVC.styles.css"
+          asp-append-version="true" />
+
+</head>
+
+<body class="raceday-body">
+
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
+    <header class="raceday-header">
+
+        <nav class="navbar navbar-expand-lg navbar-dark raceday-navbar"
+             aria-label="Main navigation">
+
+            <div class="container">
+
+                <a class="navbar-brand raceday-brand"
                    asp-controller="Home"
                    asp-action="Index">
-                    RaceDay 🏁
+
+                    <span class="brand-icon"
+                          aria-hidden="true">
+                        🏁
+                    </span>
+
+                    <span class="brand-race">RACE</span><span class="brand-day">DAY</span>
+
                 </a>
 
                 <button class="navbar-toggler"
@@ -42,109 +79,329 @@
                         aria-controls="mainNavbar"
                         aria-expanded="false"
                         aria-label="Toggle navigation">
+
                     <span class="navbar-toggler-icon"></span>
+
                 </button>
 
-                <div class="collapse navbar-collapse" id="mainNavbar">
+                <div class="collapse navbar-collapse"
+                     id="mainNavbar">
 
                     <ul class="navbar-nav me-auto">
+
                         <li class="nav-item">
+
                             <a class="nav-link"
                                asp-controller="Home"
                                asp-action="Index">
                                 Home
                             </a>
+
                         </li>
 
-                        @if (isLoggedIn && User.IsInRole("Participant"))
+                        <li class="nav-item">
+
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index"
+                               asp-fragment="available-events">
+                                Explore Events
+                            </a>
+
+                        </li>
+
+                        @if (isLoggedIn &&
+                             User.IsInRole("Participant"))
                         {
                             <li class="nav-item">
+
                                 <a class="nav-link"
                                    asp-controller="Participant"
                                    asp-action="Index">
                                     My Dashboard
                                 </a>
+
                             </li>
                         }
 
-                        @if (isLoggedIn && User.IsInRole("Organiser"))
+                        @if (isLoggedIn &&
+                             User.IsInRole("Organiser"))
                         {
                             <li class="nav-item">
+
                                 <a class="nav-link"
                                    asp-controller="Organiser"
                                    asp-action="Index">
                                     Organiser Dashboard
                                 </a>
+
                             </li>
                         }
+
                     </ul>
 
-                    <ul class="navbar-nav ms-auto align-items-sm-center">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
                         @if (isLoggedIn)
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-dark fw-semibold">
-                                    Welcome, @firstName! 🏁
+
+                                <span class="nav-link raceday-welcome">
+                                    Welcome, @firstName!
                                 </span>
+
                             </li>
 
                             <li class="nav-item">
+
                                 <form asp-controller="Account"
                                       asp-action="Logout"
                                       method="post"
                                       class="d-inline">
+
                                     @Html.AntiForgeryToken()
 
                                     <button type="submit"
-                                            class="btn btn-outline-danger btn-sm ms-sm-2">
+                                            class="btn raceday-logout-btn">
                                         Logout
                                     </button>
+
                                 </form>
+
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link"
+
+                                <a class="nav-link raceday-login-link"
                                    asp-controller="Account"
                                    asp-action="Login">
                                     Login
                                 </a>
+
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link"
+
+                                <a class="btn raceday-register-btn"
                                    asp-controller="Account"
                                    asp-action="Register">
-                                    Register
+                                    Join RACEDAY
                                 </a>
+
                             </li>
                         }
 
                     </ul>
 
                 </div>
+
             </div>
+
         </nav>
+
+        <div class="raceday-colour-strip"
+             aria-hidden="true">
+
+            <span class="strip-blue"></span>
+            <span class="strip-green"></span>
+            <span class="strip-orange"></span>
+            <span class="strip-yellow"></span>
+
+        </div>
+
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <main id="main-content"
+          role="main"
+          class="raceday-main">
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - RaceDay -
-            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        <div class="container pb-4">
+
+            @RenderBody()
+
         </div>
+
+    </main>
+
+    <footer class="raceday-footer">
+
+        <div class="container">
+
+            <div class="row g-4">
+
+                <div class="col-lg-5 col-md-6">
+
+                    <a class="footer-brand"
+                       asp-controller="Home"
+                       asp-action="Index">
+
+                        <span aria-hidden="true">🏁</span>
+                        <span class="brand-race">RACE</span><span class="brand-day">DAY</span>
+
+                    </a>
+
+                    <p class="footer-slogan">
+                        Your race. Your pace. Your journey.
+                    </p>
+
+                    <p class="footer-description">
+
+                        Bringing South Africa's running,
+                        walking and cycling communities
+                        together, one finish line at a time.
+
+                    </p>
+
+                    <div class="footer-sports">
+
+                        <span class="sport-running">
+                            Running
+                        </span>
+
+                        <span class="sport-walking">
+                            Walking
+                        </span>
+
+                        <span class="sport-cycling">
+                            Cycling
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+
+                    <h5 class="footer-heading">
+                        Quick Links
+                    </h5>
+
+                    <ul class="footer-links">
+
+                        <li>
+
+                            <a asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               asp-fragment="available-events">
+                                Explore Events
+                            </a>
+
+                        </li>
+
+                        @if (isLoggedIn &&
+                             User.IsInRole("Participant"))
+                        {
+                            <li>
+
+                                <a asp-controller="Participant"
+                                   asp-action="Index">
+                                    My Dashboard
+                                </a>
+
+                            </li>
+                        }
+
+                        @if (isLoggedIn &&
+                             User.IsInRole("Organiser"))
+                        {
+                            <li>
+
+                                <a asp-controller="Organiser"
+                                   asp-action="Index">
+                                    Organiser Dashboard
+                                </a>
+
+                            </li>
+                        }
+
+                        @if (!isLoggedIn)
+                        {
+                            <li>
+
+                                <a asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <a asp-controller="Account"
+                                   asp-action="Register">
+                                    Create an Account
+                                </a>
+
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+
+                <div class="col-lg-4 col-md-12">
+
+                    <h5 class="footer-heading">
+                        South Africa in Motion
+                    </h5>
+
+                    <p class="footer-description">
+
+                        Discover events. Challenge yourself.
+                        Celebrate every finish line.
+
+                    </p>
+
+                    <div class="footer-community">
+
+                        <span aria-hidden="true">🇿🇦</span>
+
+                        Proudly South African
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <span>
+                    &copy; @DateTime.UtcNow.Year RACEDAY.
+                    All rights reserved.
+                </span>
+
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacy Policy
+                </a>
+
+            </div>
+
+        </div>
+
     </footer>
 
-    <script src="~/lib/jquery/dist/js/jquery.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
+
 </html>

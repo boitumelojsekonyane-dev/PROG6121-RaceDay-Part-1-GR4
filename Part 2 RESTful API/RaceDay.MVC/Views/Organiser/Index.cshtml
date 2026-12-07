@@ -73,9 +73,9 @@
                         Manage age groups and
                         distance categories.
                     </p>
-                    <span class="badge bg-secondary">
-                        Coming Soon
-                    </span>
+                    <a href="#organiser-events" class="btn btn-outline-primary">
+                        Select an Event
+                    </a>
                 </div>
             </div>
         </div>
@@ -88,9 +88,9 @@
                         View participants registered
                         for your events.
                     </p>
-                    <span class="badge bg-secondary">
-                        Coming Soon
-                    </span>
+                    <a href="#organiser-events" class="btn btn-outline-primary">
+                        Select an Event
+                    </a>
                 </div>
             </div>
         </div>
@@ -103,9 +103,9 @@
                         Capture and publish race
                         results after events.
                     </p>
-                    <span class="badge bg-secondary">
-                        Coming Soon
-                    </span>
+                    <a href="#organiser-events" class="btn btn-outline-primary">
+                        Select an Event
+                    </a>
                 </div>
             </div>
         </div>
@@ -120,7 +120,7 @@
                  ?? new List<System.Text.Json.JsonElement>();
 }
 
-<div class="container mt-4 mb-5">
+<div id="organiser-events" class="container mt-4 mb-5">
     <h3>Existing RaceDay Events</h3>
 
     @if (events.Count == 0)
@@ -205,3 +205,4 @@
         </div>
     }
 </div>
+
